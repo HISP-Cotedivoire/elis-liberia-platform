@@ -1,6 +1,9 @@
 # 02 - Install the online server
 
-For: system administrator. Result: Bika LIMS running at `https://<your-domain>`, ready to
+For: system administrator, for a single server (pilot, a few labs). For 30 labs and more on
+Kubernetes, follow [08-kubernetes.md](08-kubernetes.md) instead.
+
+Result: Bika LIMS running at `https://<your-domain>`, ready to
 receive one site per laboratory.
 
 The hosting provider is not fixed yet. This guide works on any **Ubuntu Server 22.04 or

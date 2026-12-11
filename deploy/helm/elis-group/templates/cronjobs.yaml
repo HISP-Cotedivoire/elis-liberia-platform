@@ -1,0 +1,102 @@
+{{- if .Values.backup.enabled }}
+# Nightly backup. It needs the ZEO volume (ReadWriteOnce), so it runs on ZEO's node.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "elis.fullname" . }}-backup
+  labels: {{- include "elis.labels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.backup.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        metadata:
+          labels:
+            {{- include "elis.selector" . | nindent 12 }}
+            app.kubernetes.io/component: backup
+        spec:
+          restartPolicy: Never
+          securityContext: {{- toYaml .Values.podSecurityContext | nindent 12 }}
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets: {{- toYaml . | nindent 12 }}
+          {{- end }}
+          affinity:
+            podAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                - topologyKey: kubernetes.io/hostname
+                  labelSelector:
+                    matchLabels:
+                      {{- include "elis.selector" . | nindent 22 }}
+                      app.kubernetes.io/component: zeo
+          {{- if .Values.backup.offsite.enabled }}
+          initContainers:
+          {{- else }}
+          containers:
+          {{- end }}
+            - name: repozo
+              image: {{ include "elis.image" . }}
+              args: ["backup"]
+              env:
+                - name: BACKUP_KEEP_FULL
+                  value: {{ .Values.backup.keepFullBackups | quote }}
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+          {{- if .Values.backup.offsite.enabled }}
+          containers:
+            - name: offsite
+              image: {{ .Values.backup.offsite.image }}
+              args: ["sync", "/data/backups", {{ .Values.backup.offsite.destination | quote }}]
+              envFrom:
+                - secretRef:
+                    name: {{ .Values.backup.offsite.rcloneSecret }}
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+                  readOnly: true
+          {{- end }}
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: data-{{ include "elis.fullname" . }}-zeo-0
+{{- end }}
+{{- if .Values.pack.enabled }}
+---
+# Weekly pack through the ZEO protocol (no volume needed)
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "elis.fullname" . }}-pack
+  labels: {{- include "elis.labels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.pack.schedule | quote }}
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        metadata:
+          labels:
+            {{- include "elis.selector" . | nindent 12 }}
+            app.kubernetes.io/component: pack
+            elis/zeo-client: "true"
+        spec:
+          restartPolicy: Never
+          securityContext: {{- toYaml .Values.podSecurityContext | nindent 12 }}
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets: {{- toYaml . | nindent 12 }}
+          {{- end }}
+          containers:
+            - name: pack
+              image: {{ include "elis.image" . }}
+              args: ["pack"]
+              env:
+                - name: ZEO_ADDRESS
+                  value: {{ include "elis.zeoAddress" . | quote }}
+                - name: PACK_DAYS
+                  value: {{ .Values.pack.days | quote }}
+{{- end }}

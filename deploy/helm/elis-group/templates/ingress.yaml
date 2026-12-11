@@ -1,0 +1,101 @@
+{{- if .Values.ingress.enabled }}
+{{- $root := . -}}
+{{- $host := .Values.ingress.host -}}
+{{- $scheme := ternary "https" "http" .Values.ingress.tls.enabled -}}
+{{- $port := ternary "443" "80" .Values.ingress.tls.enabled -}}
+{{- $ctx := dict "root" . "host" $host "scheme" $scheme "port" $port }}
+# Web interface (everything not matched by a more specific path below)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "elis.fullname" . }}-ui
+  labels: {{- include "elis.labels" . | nindent 4 }}
+  annotations:
+    {{- include "elis.ingressAnnotations" $ctx | nindent 4 }}
+    {{- if .Values.ingress.stickySessions }}
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/session-cookie-name: elis-route
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    {{- end }}
+    {{- if and .Values.ingress.tls.enabled .Values.ingress.tls.clusterIssuer }}
+    cert-manager.io/cluster-issuer: {{ .Values.ingress.tls.clusterIssuer }}
+    {{- end }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- if .Values.ingress.tls.enabled }}
+  tls:
+    - hosts: [{{ $host | quote }}]
+      secretName: {{ default (printf "%s-tls" (include "elis.fullname" .)) .Values.ingress.tls.secretName }}
+  {{- end }}
+  rules:
+    - host: {{ $host | quote }}
+      http:
+        paths:
+          - path: /(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: {{ include "elis.fullname" . }}-ui
+                port: {name: http}
+---
+# Instrument gateways' pushes: separate pool, so imports never slow down the screens
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "elis.fullname" . }}-api
+  labels: {{- include "elis.labels" . | nindent 4 }}
+  annotations:
+    {{- include "elis.ingressAnnotations" $ctx | nindent 4 }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  rules:
+    - host: {{ $host | quote }}
+      http:
+        paths:
+          {{- range .Values.ingress.apiPaths }}
+          - path: /({{ . }})
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: {{ include "elis.fullname" $root }}-api
+                port: {name: http}
+          {{- end }}
+{{- if .Values.ingress.blockAdmin }}
+---
+# Zope administration screens: routed to a service without pods (answers 503).
+# Reach them with: kubectl port-forward svc/<release>-ui 8080:8080
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "elis.fullname" . }}-blocked
+  labels: {{- include "elis.labels" . | nindent 4 }}
+spec:
+  selector:
+    elis/no-such-pod: "true"
+  ports:
+    - name: http
+      port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "elis.fullname" . }}-blocked
+  labels: {{- include "elis.labels" . | nindent 4 }}
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  rules:
+    - host: {{ $host | quote }}
+      http:
+        paths:
+          {{- range list "/manage.*" "/.*/manage_main.*" "/.*/manage_workspace.*" "/@@senaite-addsite.*" "/acl_users.*" }}
+          - path: {{ . }}
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: {{ include "elis.fullname" $root }}-blocked
+                port: {name: http}
+          {{- end }}
+{{- end }}
+{{- end }}

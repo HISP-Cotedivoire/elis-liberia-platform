@@ -1,0 +1,22 @@
+{{- if .Values.networkPolicy.enabled }}
+# Only this release's Bika pods and jobs (label elis/zeo-client) may reach ZEO
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "elis.fullname" . }}-zeo
+  labels: {{- include "elis.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "elis.selector" . | nindent 6 }}
+      app.kubernetes.io/component: zeo
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "elis.selector" . | nindent 14 }}
+              elis/zeo-client: "true"
+      ports:
+        - port: 8080
+{{- end }}

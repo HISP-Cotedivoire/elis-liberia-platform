@@ -1,0 +1,8 @@
+apiVersion: v2
+name: elis-group
+description: >-
+  One group of eLIS laboratories: a ZEO database holding one Bika site per lab,
+  Bika instances for the web interface and for instrument imports, ingress, backups.
+type: application
+version: 0.1.0
+appVersion: "4.2.1"

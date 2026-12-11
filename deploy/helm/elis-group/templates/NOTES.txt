@@ -1,0 +1,9 @@
+eLIS group "{{ .Release.Name }}" installed.
+
+Sites: https://{{ .Values.ingress.host }}/<site-id>   (one per laboratory)
+
+1. Wait for the pods:   kubectl -n {{ .Release.Namespace }} get pods -l app.kubernetes.io/instance={{ .Release.Name }}
+2. Create a lab site (Zope admin screens are blocked on the internet):
+     kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "elis.fullname" . }}-ui 8080:8080
+   then open http://localhost:8080/@@senaite-addsite  (docs/03-lab-setup.md, step 1)
+3. Gateways of this group: SENAITE_HOST={{ .Values.ingress.host }}/<site-id>

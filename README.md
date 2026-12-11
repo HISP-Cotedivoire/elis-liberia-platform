@@ -35,6 +35,7 @@ following [docs/03-lab-setup.md](docs/03-lab-setup.md).
 | [05 - Add or update an instrument interpreter](docs/05-interpreters.md) | eLIS administrator / developer |
 | [06 - Daily use of Bika](docs/06-daily-use.md) | lab staff, trainers |
 | [07 - Operations: backups, updates, troubleshooting](docs/07-operations.md) | system administrator |
+| [08 - Production on Kubernetes (30+ labs)](docs/08-kubernetes.md) | system administrator |
 | [Supported instruments](docs/instruments.md) | everyone |
 | [Deployment checklist for a new laboratory](docs/checklist-new-lab.md) | team lead |
 
@@ -51,7 +52,9 @@ bika-lims/docker/                 Bika LIMS server image (Dockerfile, docker-com
     reference/elis-setup-data.xlsx      Bika import file pre-filled with the standard analyses
     outils/interpreteur.py              offline tool to write and test interpreters
     tests/                              automated tests and real instrument messages
+bika-lims/docker/prod/            production image (configured at build time) for Kubernetes
 middlewares/senaite-astm/         instrument gateway image (ASTM + HL7 servers)
+deploy/helm/elis-group/           Helm chart: one group of labs (ZEO, Bika pods, ingress, backups)
 docs/                             team documentation
 ```
 

@@ -1,0 +1,100 @@
+# One release of this chart = one group of 10 to 15 laboratories (e.g. one region).
+# Each lab is a Bika site in the group's database: https://<host>/<site-id>
+
+image:
+  repository: registry.example.org/elis/bikalims-liberia   # built from bika-lims/docker/prod/Dockerfile
+  tag: "4.2.1-prod"                                        # always a fixed version
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# Existing Secret (create it before installing, see docs/08-kubernetes.md) with key:
+#   admin-password   Zope admin password, used only when the database is new
+existingSecret: elis-group-secrets
+
+# uid/gid of the "senaite" user in the image
+podSecurityContext:
+  runAsUser: 500
+  runAsGroup: 500
+  fsGroup: 500
+  runAsNonRoot: true
+
+zeo:
+  storage:
+    size: 100Gi
+    storageClassName: ""          # "" = cluster default; use an SSD class
+  packKeepOld: false              # no Data.fs.old copy after packing
+  resources:
+    requests: {cpu: 500m, memory: 1Gi}
+    limits: {cpu: "2", memory: 2Gi}
+  nodeSelector: {}
+  tolerations: []
+
+# Two pools of Bika instances, same image and database:
+#  ui  : the web interface used by lab staff
+#  api : the instrument gateways' pushes (and anything routed in ingress.apiPaths)
+instances:
+  common:
+    zodbCacheSize: 50000          # objects in memory per pod
+    zeoClientCacheSize: 1GB       # ZEO client cache on local disk (emptyDir)
+    threads: 2
+    dataSizeLimit: 5Gi            # emptyDir for blob cache, templates cache, ZEO cache
+  ui:
+    replicas: 3
+    resources:
+      requests: {cpu: "1", memory: 3Gi}
+      limits: {cpu: "2", memory: 3Gi}
+    autoscaling:
+      enabled: true
+      minReplicas: 3
+      maxReplicas: 8
+      targetCPUUtilizationPercentage: 70
+  api:
+    replicas: 2
+    resources:
+      requests: {cpu: 500m, memory: 2Gi}
+      limits: {cpu: "2", memory: 2Gi}
+    autoscaling:
+      enabled: false
+  nodeSelector: {}
+  tolerations: []
+
+ingress:
+  enabled: true
+  className: nginx                # ingress-nginx
+  host: elis-group1.health.gov.lr
+  tls:
+    enabled: true
+    secretName: ""                # "" = <release>-tls, filled by cert-manager
+    clusterIssuer: letsencrypt    # "" = no cert-manager annotation
+  # Requests sent to the api pool (regex on the path, without the leading /)
+  apiPaths:
+    - '[^/]+/@@API/senaite/v1/push.*'
+  # Keep the users of one lab on the same pods: better ZODB cache use
+  stickySessions: true
+  bodySize: 50m
+  timeoutSeconds: 300
+  # Refuse the Zope administration screens from the internet (use kubectl port-forward)
+  blockAdmin: true
+
+podDisruptionBudget:
+  enabled: true
+
+networkPolicy:
+  enabled: true                   # only this release's instances and jobs reach ZEO
+
+backup:
+  enabled: true
+  schedule: "30 1 * * *"          # every night (cluster time zone, usually UTC)
+  # Off-cluster copy with rclone (https://rclone.org). The Secret must contain the rclone
+  # configuration as environment variables, e.g. RCLONE_CONFIG_OFFSITE_TYPE=s3, ...
+  offsite:
+    enabled: false
+    rcloneSecret: elis-group-rclone
+    destination: "offsite:elis-backups/group1"
+    image: rclone/rclone:1.68
+  keepFullBackups: 4               # repozo full backups kept on the ZEO volume
+
+pack:
+  enabled: true
+  schedule: "0 3 * * 0"           # every Sunday
+  days: 7                         # keep 7 days of history (undo)

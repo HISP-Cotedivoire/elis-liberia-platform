@@ -1,0 +1,148 @@
+{{- $root := . -}}
+{{- range $pool := list "ui" "api" }}
+{{- $cfg := index $root.Values.instances $pool }}
+{{- $common := $root.Values.instances.common }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "elis.fullname" $root }}-{{ $pool }}
+  labels: {{- include "elis.labels" $root | nindent 4 }}
+spec:
+  selector:
+    {{- include "elis.selector" $root | nindent 4 }}
+    app.kubernetes.io/component: instance-{{ $pool }}
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "elis.fullname" $root }}-{{ $pool }}
+  labels:
+    {{- include "elis.labels" $root | nindent 4 }}
+    app.kubernetes.io/component: instance-{{ $pool }}
+spec:
+  {{- if not $cfg.autoscaling.enabled }}
+  replicas: {{ $cfg.replicas }}
+  {{- end }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      {{- include "elis.selector" $root | nindent 6 }}
+      app.kubernetes.io/component: instance-{{ $pool }}
+  template:
+    metadata:
+      labels:
+        {{- include "elis.selector" $root | nindent 8 }}
+        app.kubernetes.io/component: instance-{{ $pool }}
+        elis/zeo-client: "true"
+    spec:
+      securityContext: {{- toYaml $root.Values.podSecurityContext | nindent 8 }}
+      {{- with $root.Values.imagePullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      terminationGracePeriodSeconds: 60
+      affinity:
+        podAntiAffinity:      # spread the pods of a pool over the nodes
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    {{- include "elis.selector" $root | nindent 20 }}
+                    app.kubernetes.io/component: instance-{{ $pool }}
+      containers:
+        - name: bika
+          image: {{ include "elis.image" $root }}
+          imagePullPolicy: {{ $root.Values.image.pullPolicy }}
+          args: ["instance"]
+          env:
+            - name: ZEO_ADDRESS
+              value: {{ include "elis.zeoAddress" $root | quote }}
+            - name: ZODB_CACHE_SIZE
+              value: {{ $common.zodbCacheSize | quote }}
+            - name: ZEO_CLIENT_CACHE_SIZE
+              value: {{ $common.zeoClientCacheSize | quote }}
+            - name: WSGI_THREADS
+              value: {{ $common.threads | quote }}
+            - name: BIKA_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $root.Values.existingSecret }}
+                  key: admin-password
+          ports:
+            - name: http
+              containerPort: 8080
+          startupProbe:          # Zope loads every add-on: allow 5 minutes
+            httpGet: {path: /, port: http}
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: {path: /, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:         # generous: a long PDF or import must not get the pod killed
+            httpGet: {path: /, port: http}
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 6
+          resources: {{- toYaml $cfg.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          emptyDir:
+            sizeLimit: {{ $common.dataSizeLimit }}
+      {{- with $root.Values.instances.nodeSelector }}
+      nodeSelector: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $root.Values.instances.tolerations }}
+      tolerations: {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- if $cfg.autoscaling.enabled }}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ include "elis.fullname" $root }}-{{ $pool }}
+  labels: {{- include "elis.labels" $root | nindent 4 }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ include "elis.fullname" $root }}-{{ $pool }}
+  minReplicas: {{ $cfg.autoscaling.minReplicas }}
+  maxReplicas: {{ $cfg.autoscaling.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ $cfg.autoscaling.targetCPUUtilizationPercentage }}
+{{- end }}
+{{- if $root.Values.podDisruptionBudget.enabled }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "elis.fullname" $root }}-{{ $pool }}
+  labels: {{- include "elis.labels" $root | nindent 4 }}
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      {{- include "elis.selector" $root | nindent 6 }}
+      app.kubernetes.io/component: instance-{{ $pool }}
+{{- end }}
+{{- end }}

@@ -1,0 +1,82 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "elis.fullname" . }}-zeo
+  labels: {{- include "elis.labels" . | nindent 4 }}
+spec:
+  clusterIP: None
+  selector:
+    {{- include "elis.selector" . | nindent 4 }}
+    app.kubernetes.io/component: zeo
+  ports:
+    - name: zeo
+      port: 8080
+      targetPort: zeo
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "elis.fullname" . }}-zeo
+  labels:
+    {{- include "elis.labels" . | nindent 4 }}
+    app.kubernetes.io/component: zeo
+spec:
+  serviceName: {{ include "elis.fullname" . }}-zeo
+  replicas: 1                       # ZEO is a single server: never scale it
+  updateStrategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      {{- include "elis.selector" . | nindent 6 }}
+      app.kubernetes.io/component: zeo
+  template:
+    metadata:
+      labels:
+        {{- include "elis.selector" . | nindent 8 }}
+        app.kubernetes.io/component: zeo
+    spec:
+      securityContext: {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: zeo
+          image: {{ include "elis.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["zeo"]
+          env:
+            - name: ZEO_PACK_KEEP_OLD
+              value: {{ .Values.zeo.packKeepOld | quote }}
+          ports:
+            - name: zeo
+              containerPort: 8080
+          readinessProbe:
+            tcpSocket: {port: zeo}
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket: {port: zeo}
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            failureThreshold: 5
+          resources: {{- toYaml .Values.zeo.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      {{- with .Values.zeo.nodeSelector }}
+      nodeSelector: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.zeo.tolerations }}
+      tolerations: {{- toYaml . | nindent 8 }}
+      {{- end }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        {{- if .Values.zeo.storage.storageClassName }}
+        storageClassName: {{ .Values.zeo.storage.storageClassName }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.zeo.storage.size }}

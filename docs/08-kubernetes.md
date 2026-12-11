@@ -225,3 +225,11 @@ The ones you will touch most:
 | `zeo.storage.size` | 100Gi | grows with years of data; the volume can be expanded |
 | `ingress.apiPaths` | push API | add the report publication path to move PDF generation to the api pool |
 | `ingress.blockAdmin` | true | keep true |
+
+About `blockAdmin`: it refuses, at any depth, the Zope management screens (`manage`,
+`manage_main`, `manage_workspace`...), site creation and the root `acl_users`. It is a list:
+it keeps these screens off the internet but is not the security itself. The protection is Zope's
+permissions: keep the Zope `admin` password in the password manager only, and give lab staff no
+`Manager` role. Bika's own pages `manage_results` and `manage_analyses`, and the sites' login
+redirect through `acl_users`, must stay reachable: do not replace the list by a generic
+`manage_*` rule.

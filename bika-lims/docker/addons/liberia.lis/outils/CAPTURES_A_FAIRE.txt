@@ -1,0 +1,61 @@
+Automates du projet : interpretes faits et captures a faire
+==========================================================
+
+Source : feuille "Annex Instruments" de l'enquete, plus recherche de la
+documentation des fabricants (decembre 2026). Un interprete doit idealement
+etre ecrit a partir d'un VRAI message de l'appareil. Ceux marques "doc" sont
+ecrits d'apres la documentation : a confirmer par une capture sur site.
+
+Interpretes en place (src/liberia_lis/interpreters/LISEZMOI.txt pour la liste)
+-------------------------------------------------------------------------------
+Automates du projet couverts : GeneXpert, DCA Vantage, Beckman DxH 520
+(doc), Sysmex XQ-320 (doc). L'image couvre aussi d'autres familles
+courantes (Sysmex XN/XP, Horiba Pentra/Yumizen, Roche c111/c311, Abbott
+Afinion 2/ARCHITECT, PixCell HemoScreen) pour les futurs sites.
+
+A confirmer par une capture sur site :
+- Beckman DxH 520 et Sysmex XQ-320 : interpretes ecrits d'apres la doc.
+- DCA Vantage : ID scanne en P.2 ; mettre l'appareil en ASTM (l'Ethernet est
+  par defaut en POCT1-A2, que la passerelle ne lit pas). Capturer une HbA1c.
+- GeneXpert : test MTB/RIF seulement ; charge virale VIH a capturer.
+- Roche c311 / Hitachi : seuls Na, K, Cl sont associes ; les autres numeros
+  d'application (ACN) se lisent sur l'automate.
+
+Captures a faire : protocole confirme, format non public
+--------------------------------------------------------
+Selectra ProS / ProM    JFK          LIS-2A (= ASTM E1394), RS-232 ou TCP/IP
+Boditech iCHROMA II     JFD, JFK     ASTM/HL7 annonces (inventaire)
+Boditech Chemichroma    JFK          ASTM annonce (inventaire)
+
+Captures a faire : aucune documentation publique trouvee
+--------------------------------------------------------
+Cormay Mythic 18 (C2 Diagnostics)   JFD    ASTM/HL7 ? (RS-232)
+Erba H 360                          CBD    HL7 (LAN) ?
+Elektro Genesis ELK 3800 / EG30     JDJ    HL7 ?
+Contec BC300                        CBD, JDJ
+Wondfo Finecare FIA Meter Plus      CBD
+Wondfo BGA-102                      RED    "connexion LIS/HIS" sans protocole
+Wondfo OCG-102                      JFK    aucune connectivite LIS documentee
+Abbott m-PIMA                       JDJ, RED
+Noul miLab (DMLA)                   RED, JFK
+Genrui GE300                        JFK    RS-232, "support LIS"
+Pour ceux-la : demander au fournisseur le "LIS / host interface manual", ou
+capturer un message (ci-dessous) ; l'outil indique alors s'il s'agit d'ASTM,
+d'HL7 ou d'un protocole proprietaire.
+
+Hors interprete (pas ASTM / HL7)
+--------------------------------
+Erba LAURA Smart            CBD    trame ASCII proprietaire : convertisseur
+Roche LightCycler 480 II    JFD    export XML : import de fichier
+Les appareils RS-232 seul passent par un convertisseur serie/IP ou le mode
+serie de la passerelle (ASTM seulement).
+
+Comment capturer
+----------------
+1. Configurer l'automate pour envoyer vers la passerelle du site (ASTM : port
+   4010, HL7 : port 2575), echantillon avec code-barres Bika.
+2. Lancer une analyse (patient ou controle). Le message est garde meme si Bika
+   le refuse : /data/messages/astm ou /data/messages/hl7 dans le conteneur
+   passerelle-automates.
+3. Recuperer le fichier et suivre outils/LISEZMOI.txt (inspecter, generer,
+   tester). Idealement : un message par type de test de l'appareil.

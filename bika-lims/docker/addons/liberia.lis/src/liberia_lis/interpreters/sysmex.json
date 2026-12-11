@@ -1,0 +1,80 @@
+{
+  "id": "Sysmex",
+  "_comment": "Sysmex XN, XN-L, XP, XQ (ASTM). Teste sur messages reels XN-550, XN-1000 (en-tete XN-10), XP-100 ; XQ-320 d'apres la doc. XN-20 (XN-2000), XN-350, XN-450, XP-300 : meme format, non testes.",
+  "extends": "LIS2-A2",
+  "selection_criteria": {
+    "H.SenderName": [
+      "XN-350",
+      "XN-450",
+      "XN-550",
+      "XN-10",
+      "XN-20",
+      "XP-100",
+      "XP-300",
+      "XQ-320"
+    ]
+  },
+  "result_criteria": {
+    "R.ResultStatus": [
+      "F",
+      ""
+    ]
+  },
+  "mappings": {
+    "id": [
+      "O.SpecimenID_3_2"
+    ],
+    "keyword": [
+      "R.TestCode"
+    ],
+    "result": "R.Measurement",
+    "capture_date": "R.DateTimeCompleted"
+  },
+  "keyword_map": {
+    "WBC": "WBC",
+    "RBC": "RBC",
+    "HGB": "HGB",
+    "HCT": "HCT",
+    "MCV": "MCV",
+    "MCH": "MCH",
+    "MCHC": "MCHC",
+    "PLT": "PLT",
+    "MPV": "MPV",
+    "RDW-CV": "RDW_CV",
+    "RDW-SD": "RDW_SD",
+    "PDW": "PDW",
+    "P-LCR": "PLCR",
+    "PCT": "PCT",
+    "NEUT%": "NEUT_PCT",
+    "LYMPH%": "LYMPH_PCT",
+    "MONO%": "MONO_PCT",
+    "EO%": "EO_PCT",
+    "BASO%": "BASO_PCT",
+    "NEUT#": "NEUT_ABS",
+    "LYMPH#": "LYMPH_ABS",
+    "MONO#": "MONO_ABS",
+    "EO#": "EO_ABS",
+    "BASO#": "BASO_ABS",
+    "IG%": "IG_PCT",
+    "IG#": "IG_ABS",
+    "NRBC%": "NRBC_PCT",
+    "NRBC#": "NRBC_ABS",
+    "LYM%": "LYMPH_PCT",
+    "LYM#": "LYMPH_ABS",
+    "MXD%": "MXD_PCT",
+    "MXD#": "MXD_ABS"
+  },
+  "keep_unmapped_keywords": false,
+  "O": {
+    "SpecimenID_3_2": [
+      3,
+      2
+    ]
+  },
+  "R": {
+    "TestCode": [
+      2,
+      4
+    ]
+  }
+}

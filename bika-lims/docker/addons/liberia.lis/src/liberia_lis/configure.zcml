@@ -1,0 +1,20 @@
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:plone="http://namespaces.plone.org/plone">
+
+  <include package="plone.resource" file="meta.zcml" />
+
+  <!-- Dossier des interpretes LIS2-A2 (ASTM) lu par senaite.lis2a (seuls les fichiers .json sont lus) -->
+  <plone:static
+      directory="interpreters"
+      type="senaite.lis2a.interpreters"
+      name="liberia_lis" />
+
+  <!-- Import des messages HL7 v2 pousses par senaite-hl7-server (option -c liberia.lis.hl7.import) -->
+  <adapter
+      name="liberia.lis.hl7.import"
+      factory=".hl7.consumer.HL7PushConsumer"
+      provides="senaite.jsonapi.interfaces.IPushConsumer"
+      for="*" />
+
+</configure>

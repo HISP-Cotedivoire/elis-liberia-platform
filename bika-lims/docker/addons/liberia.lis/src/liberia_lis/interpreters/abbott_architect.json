@@ -1,0 +1,40 @@
+{
+  "id": "Abbott_Architect",
+  "_comment": "Abbott ARCHITECT (c / i). Teste sur message reel (B-hCG). Code = nom d'essai (R.2 composant 4) ; seul le resultat final (type F) est importe, pas l'interpretation (I) ni les RLU (P).",
+  "extends": "LIS2-A2",
+  "selection_criteria": {
+    "H.SenderName": "ARCHITECT"
+  },
+  "result_criteria": {
+    "R.ResultStatus": [
+      "F"
+    ],
+    "R.ResultType_Architect": [
+      "F"
+    ]
+  },
+  "mappings": {
+    "id": [
+      "O.SpecimenID"
+    ],
+    "keyword": [
+      "R.TestCode"
+    ],
+    "result": "R.Measurement",
+    "capture_date": "R.DateTimeCompleted"
+  },
+  "keyword_map": {
+    "B-hCG": "BHCG"
+  },
+  "keep_unmapped_keywords": false,
+  "R": {
+    "TestCode": [
+      2,
+      4
+    ],
+    "ResultType_Architect": [
+      2,
+      10
+    ]
+  }
+}

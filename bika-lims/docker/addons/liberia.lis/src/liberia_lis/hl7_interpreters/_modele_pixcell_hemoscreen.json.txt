@@ -1,0 +1,21 @@
+{
+  "id": "PixCell_HemoScreen",
+  "selection_criteria": {
+    "MSH-3.1": "HemoScreen"
+  },
+  "sample_id": ["OBR-3.1", "OBR-2.1", "SPM-2.1"],
+  "keyword": "OBX-3.1",
+  "keyword_map": {
+    "WBC": "WBC",
+    "RBC": "RBC",
+    "HGB": "HGB",
+    "PLT": "PLT",
+    "NEU#": "NEU_ABS",
+    "NEU%": "NEU_PCT"
+  },
+  "keep_unmapped_keywords": false,
+  "result": "OBX-5.1",
+  "status": "OBX-11",
+  "accepted_status": ["F", "C"],
+  "capture_date": "OBX-14"
+}

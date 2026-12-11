@@ -1,0 +1,22 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+*.bak
+
+# Bika database and backups
+bika-lims/docker/data/
+
+# Office files at the root (survey answers, setup sheets with passwords, internal notes)
+/*.xlsx
+/*.docx
+~$*
+
+# Captured instrument messages outside tests/data (may contain patient data)
+captures/
+
+# System and Python
+.DS_Store
+__pycache__/
+*.pyc
+*.egg-info/

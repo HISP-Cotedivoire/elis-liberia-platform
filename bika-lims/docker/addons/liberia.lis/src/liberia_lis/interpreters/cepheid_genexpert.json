@@ -1,0 +1,39 @@
+{
+  "id": "Cepheid_GeneXpert",
+  "extends": "LIS2-A2",
+  "selection_criteria": {
+    "H.SenderName_1": "GeneXpert"
+  },
+  "result_criteria": {
+    "R.ResultStatus": [
+      "F"
+    ]
+  },
+  "mappings": {
+    "id": [
+      "O.SpecimenID"
+    ],
+    "keyword": [
+      "R.TestCode"
+    ],
+    "result": "R.Measurement",
+    "capture_date": "R.DateTimeCompleted"
+  },
+  "keyword_map": {
+    "MTB": "MTB",
+    "RIF Resistance": "RIF"
+  },
+  "keep_unmapped_keywords": false,
+  "H": {
+    "SenderName_1": [
+      4,
+      1
+    ]
+  },
+  "R": {
+    "TestCode": [
+      2,
+      6
+    ]
+  }
+}

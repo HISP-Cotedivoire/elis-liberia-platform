@@ -1,0 +1,395 @@
+{
+  "_comment": "Standard analyses shared by all labs. The instrument interpreters translate instrument codes into these KEYWORDS: a lab's Bika site must use exactly the same keywords for results to be imported. Titles, units and categories may be adapted by each lab; keywords may not. Reference only: load it into Bika with reference/elis-setup-data.xlsx or create the items by hand (docs/).",
+  "departments": [
+    {
+      "title": "Chemistry"
+    },
+    {
+      "title": "Hematology"
+    },
+    {
+      "title": "Microbiology"
+    }
+  ],
+  "categories": [
+    {
+      "title": "Chemistry",
+      "department": "Chemistry"
+    },
+    {
+      "title": "Hematology",
+      "department": "Hematology"
+    },
+    {
+      "title": "Tuberculosis",
+      "department": "Microbiology"
+    }
+  ],
+  "sample_types": [
+    {
+      "title": "Serum",
+      "prefix": "SER",
+      "retention_days": 2,
+      "min_volume": "1 mL"
+    },
+    {
+      "title": "Whole blood EDTA",
+      "prefix": "EDTA",
+      "retention_days": 2,
+      "min_volume": "2 mL"
+    },
+    {
+      "title": "Sputum",
+      "prefix": "SPU",
+      "retention_days": 2,
+      "min_volume": "1 mL"
+    },
+    {
+      "title": "Urine",
+      "prefix": "URI",
+      "retention_days": 2,
+      "min_volume": "5 mL"
+    }
+  ],
+  "setup": {
+    "self_verification": false,
+    "rejection_workflow": true,
+    "rejection_reasons": [
+      "Hemolysed sample",
+      "Insufficient volume",
+      "Unidentified sample"
+    ]
+  },
+  "services": [
+    {
+      "keyword": "ALB",
+      "title": "Albumin",
+      "unit": "g/L",
+      "precision": 2,
+      "category": "Chemistry",
+      "sample_type": "Serum"
+    },
+    {
+      "keyword": "WBC",
+      "title": "White blood cells (WBC)",
+      "unit": "10*3/uL",
+      "precision": 1,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "RBC",
+      "title": "Red blood cells (RBC)",
+      "unit": "10*6/uL",
+      "precision": 2,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "HGB",
+      "title": "Hemoglobin (HGB)",
+      "unit": "g/dL",
+      "precision": 2,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "PLT",
+      "title": "Platelets (PLT)",
+      "unit": "10*3/uL",
+      "precision": 0,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "MTB",
+      "title": "Mycobacterium tuberculosis (GeneXpert)",
+      "unit": "",
+      "precision": 0,
+      "category": "Tuberculosis",
+      "sample_type": "Sputum",
+      "result_type": "string"
+    },
+    {
+      "keyword": "RIF",
+      "title": "Rifampicin resistance (GeneXpert)",
+      "unit": "",
+      "precision": 0,
+      "category": "Tuberculosis",
+      "sample_type": "Sputum",
+      "result_type": "string"
+    },
+    {
+      "keyword": "MALB",
+      "title": "Urine microalbumin",
+      "unit": "mg/L",
+      "precision": 1,
+      "category": "Chemistry",
+      "sample_type": "Urine"
+    },
+    {
+      "keyword": "UCREA",
+      "title": "Urine creatinine",
+      "unit": "mg/dL",
+      "precision": 1,
+      "category": "Chemistry",
+      "sample_type": "Urine"
+    },
+    {
+      "keyword": "ACR",
+      "title": "Urine albumin/creatinine ratio",
+      "unit": "mg/g",
+      "precision": 1,
+      "category": "Chemistry",
+      "sample_type": "Urine"
+    },
+    {
+      "keyword": "HCT",
+      "title": "Hematocrit (HCT)",
+      "unit": "%",
+      "precision": 1,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "MCV",
+      "title": "Mean corpuscular volume (MCV)",
+      "unit": "fL",
+      "precision": 1,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "MCH",
+      "title": "Mean corpuscular hemoglobin (MCH)",
+      "unit": "pg",
+      "precision": 1,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "MCHC",
+      "title": "Mean corpuscular hemoglobin concentration (MCHC)",
+      "unit": "g/dL",
+      "precision": 1,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "RDW_CV",
+      "title": "Red cell distribution width (RDW-CV)",
+      "unit": "%",
+      "precision": 1,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "RDW_SD",
+      "title": "Red cell distribution width (RDW-SD)",
+      "unit": "fL",
+      "precision": 1,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "MPV",
+      "title": "Mean platelet volume (MPV)",
+      "unit": "fL",
+      "precision": 1,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "PDW",
+      "title": "Platelet distribution width (PDW)",
+      "unit": "fL",
+      "precision": 1,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "PLCR",
+      "title": "Platelet large cell ratio (P-LCR)",
+      "unit": "%",
+      "precision": 1,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "PCT",
+      "title": "Plateletcrit (PCT)",
+      "unit": "%",
+      "precision": 2,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "NEUT_PCT",
+      "title": "Neutrophils (%)",
+      "unit": "%",
+      "precision": 1,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "NEUT_ABS",
+      "title": "Neutrophils (#)",
+      "unit": "10*3/uL",
+      "precision": 2,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "LYMPH_PCT",
+      "title": "Lymphocytes (%)",
+      "unit": "%",
+      "precision": 1,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "LYMPH_ABS",
+      "title": "Lymphocytes (#)",
+      "unit": "10*3/uL",
+      "precision": 2,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "MONO_PCT",
+      "title": "Monocytes (%)",
+      "unit": "%",
+      "precision": 1,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "MONO_ABS",
+      "title": "Monocytes (#)",
+      "unit": "10*3/uL",
+      "precision": 2,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "EO_PCT",
+      "title": "Eosinophils (%)",
+      "unit": "%",
+      "precision": 1,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "EO_ABS",
+      "title": "Eosinophils (#)",
+      "unit": "10*3/uL",
+      "precision": 2,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "BASO_PCT",
+      "title": "Basophils (%)",
+      "unit": "%",
+      "precision": 1,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "BASO_ABS",
+      "title": "Basophils (#)",
+      "unit": "10*3/uL",
+      "precision": 2,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "MXD_PCT",
+      "title": "Mid cells MXD (%)",
+      "unit": "%",
+      "precision": 1,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "MXD_ABS",
+      "title": "Mid cells MXD (#)",
+      "unit": "10*3/uL",
+      "precision": 2,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "IG_PCT",
+      "title": "Immature granulocytes (%)",
+      "unit": "%",
+      "precision": 1,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "IG_ABS",
+      "title": "Immature granulocytes (#)",
+      "unit": "10*3/uL",
+      "precision": 2,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "NRBC_PCT",
+      "title": "Nucleated red blood cells (/100 WBC)",
+      "unit": "/100 WBC",
+      "precision": 1,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "NRBC_ABS",
+      "title": "Nucleated red blood cells (#)",
+      "unit": "10*3/uL",
+      "precision": 2,
+      "category": "Hematology",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "NA",
+      "title": "Sodium",
+      "unit": "mmol/L",
+      "precision": 0,
+      "category": "Chemistry",
+      "sample_type": "Serum"
+    },
+    {
+      "keyword": "K",
+      "title": "Potassium",
+      "unit": "mmol/L",
+      "precision": 2,
+      "category": "Chemistry",
+      "sample_type": "Serum"
+    },
+    {
+      "keyword": "CL",
+      "title": "Chloride",
+      "unit": "mmol/L",
+      "precision": 0,
+      "category": "Chemistry",
+      "sample_type": "Serum"
+    },
+    {
+      "keyword": "HBA1C",
+      "title": "Glycated hemoglobin (HbA1c)",
+      "unit": "%",
+      "precision": 1,
+      "category": "Chemistry",
+      "sample_type": "Whole blood EDTA"
+    },
+    {
+      "keyword": "BHCG",
+      "title": "Beta-hCG",
+      "unit": "mIU/mL",
+      "precision": 2,
+      "category": "Chemistry",
+      "sample_type": "Serum"
+    }
+  ]
+}

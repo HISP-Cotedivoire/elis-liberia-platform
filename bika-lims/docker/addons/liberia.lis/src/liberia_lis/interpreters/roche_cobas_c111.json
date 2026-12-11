@@ -1,0 +1,34 @@
+{
+  "id": "RocheCobasC111",
+  "extends": "LIS2-A2",
+  "selection_criteria": {
+    "H.SenderVendor": "Roche",
+    "H.SenderModel": "c111"
+  },
+  "result_criteria": {
+    "R.ResultStatus": ["F", "C"]
+  },
+  "mappings": {
+    "id": [
+      "O.SpecimenID",
+      "O.InstrumentSpecimenID"
+    ],
+    "keyword": [
+      "R.UniversalTestID_ManufacturerCode"
+    ],
+    "result": "R.Measurement",
+    "capture_date": "R.DateTimeCompleted",
+    "captured_by": [
+      "R.OperatorIdentification",
+      "R.VerifierIdentification"
+    ]
+  },
+  "H": {
+    "SenderVendor": [4, 1],
+    "SenderModel": [4, 2]
+  },
+  "O": {
+    "SpecimenID": [2, 0],
+    "InstrumentSpecimenID": [3, 0]
+  }
+}

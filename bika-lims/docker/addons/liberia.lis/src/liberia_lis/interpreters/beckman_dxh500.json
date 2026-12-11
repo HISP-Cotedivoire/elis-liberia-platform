@@ -1,0 +1,60 @@
+{
+  "id": "Beckman_DxH500",
+  "_comment": "Beckman Coulter DxH 500 / 520 / 560 (en-tete 'DxH 500'), d'apres le manuel B38989AD. Controles (H.ProcessingID = Q) ignores.",
+  "extends": "LIS2-A2",
+  "selection_criteria": {
+    "H.SenderName": "DxH 500",
+    "H.ProcessingID": "P"
+  },
+  "result_criteria": {
+    "R.ResultStatus": [
+      ""
+    ]
+  },
+  "mappings": {
+    "id": [
+      "O.SpecimenID"
+    ],
+    "keyword": [
+      "R.TestCode"
+    ],
+    "result": "R.Measurement",
+    "capture_date": "R.DateTimeCompleted_DxH"
+  },
+  "keyword_map": {
+    "WBC": "WBC",
+    "RBC": "RBC",
+    "HGB": "HGB",
+    "HCT": "HCT",
+    "MCV": "MCV",
+    "MCH": "MCH",
+    "MCHC": "MCHC",
+    "PLT": "PLT",
+    "MPV": "MPV",
+    "RDW": "RDW_CV",
+    "RDW-SD": "RDW_SD",
+    "NE": "NEUT_PCT",
+    "LY": "LYMPH_PCT",
+    "MO": "MONO_PCT",
+    "EO": "EO_PCT",
+    "BA": "BASO_PCT",
+    "NE#": "NEUT_ABS",
+    "LY#": "LYMPH_ABS",
+    "MO#": "MONO_ABS",
+    "EO#": "EO_ABS",
+    "BA#": "BASO_ABS",
+    "NRBC": "NRBC_PCT",
+    "NRBC#": "NRBC_ABS"
+  },
+  "keep_unmapped_keywords": false,
+  "R": {
+    "TestCode": [
+      2,
+      3
+    ],
+    "DateTimeCompleted_DxH": [
+      13,
+      0
+    ]
+  }
+}

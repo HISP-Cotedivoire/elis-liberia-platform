@@ -1,0 +1,26 @@
+# Passerelle automates -> Bika LIMS (ASTM et/ou HL7), à installer dans chaque laboratoire.
+# Protocoles et ports se règlent dans .env (PROTOCOLS, ASTM_PORT, HL7_PORT).
+services:
+  passerelle:
+    build:
+      context: .
+      args:
+        SENAITE_ASTM_REF: "2.x"            # à remplacer par un tag ou un commit testé
+    image: senaite-astm-passerelle:2.x
+    container_name: passerelle-automates
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      # Les automates se connectent à l'IP de la passerelle sur ces ports.
+      # Un port dont le protocole n'est pas activé reste simplement inutilisé.
+      - "${ASTM_PORT:-4010}:${ASTM_PORT:-4010}"
+      - "${HL7_PORT:-2575}:${HL7_PORT:-2575}"
+    volumes:
+      - passerelle-data:/data              # messages bruts (rejeu) et journaux
+    # Automates ASTM en RS-232 : décommenter, lister les ports, et renseigner SERIAL_DEVICES dans .env
+    # devices:
+    #   - "/dev/ttyUSB0:/dev/ttyUSB0"
+    #   - "/dev/ttyUSB1:/dev/ttyUSB1"
+
+volumes:
+  passerelle-data:

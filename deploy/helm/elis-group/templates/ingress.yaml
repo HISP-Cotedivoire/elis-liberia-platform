@@ -92,8 +92,9 @@ spec:
           {{- /* Zope management screens, at any depth. Not a generic "manage_*": Bika's own
                  pages manage_results and manage_analyses must stay reachable. Not the sites'
                  acl_users: Plone's login redirect goes through it. Zope permissions remain the
-                 real protection; this only keeps the admin screens off the internet. */}}
-          {{- range list "/(.*/)?manage(/.*)?$" "/(.*/)?manage_(main|workspace|menu|top_frame|page_header|page_footer|tabs|propertiesForm|access|owner|interfaces|undoForm|findForm|importExportForm|components|addProduct|catalogView|catalogAdvanced|catalogIndexes|catalogSchema|catalogFind|zmi_logout)([/?].*)?$" "/(.*/)?@@senaite-addsite.*" "/(.*/)?@@plone-addsite.*" "/acl_users(/.*)?$" "/Control_Panel(/.*)?$" }}
+                 real protection; this only keeps the admin screens off the internet.
+                 aq_*: acquisition segments that would reach the root from a site URL. */}}
+          {{- range list "/(.*/)?manage(/.*)?$" "/(.*/)?manage_(main|workspace|menu|top_frame|page_header|page_footer|tabs|propertiesForm|access|owner|interfaces|undoForm|findForm|importExportForm|components|addProduct|catalogView|catalogAdvanced|catalogIndexes|catalogSchema|catalogFind|zmi_logout)([/?].*)?$" "/(.*/)?@@senaite-addsite.*" "/(.*/)?@@plone-addsite.*" "/acl_users(/.*)?$" "/Control_Panel(/.*)?$" "/(.*/)?aq_(parent|inner|base|self|chain|acquire)(/.*)?$" }}
           - path: {{ . }}
             pathType: ImplementationSpecific
             backend:

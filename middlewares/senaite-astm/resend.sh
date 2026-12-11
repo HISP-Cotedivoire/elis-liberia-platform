@@ -45,5 +45,9 @@ for f in "${FILES[@]}"; do
     echo "KO  $f"; ko=$((ko+1))
   fi
 done
-echo "$ok sent, $ko failed"
+if [ ${#DRY[@]} -gt 0 ]; then
+  echo "$ok checked, $ko failed (dry run: nothing sent)"
+else
+  echo "$ok delivered to Bika, $ko failed (check the Bika log for what was imported)"
+fi
 [ "$ko" -eq 0 ]

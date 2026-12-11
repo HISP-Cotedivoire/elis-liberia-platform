@@ -198,6 +198,9 @@ docker compose exec passerelle resend /data/messages/astm/2026-12-10_14:08:56.89
 Results already in Bika are not duplicated: Bika ignores a result for an analysis that
 already has one.
 
+`OK` means Bika received the message, not that it imported results: Bika still applies
+the import rules (sample received, analysis not yet submitted). Check the sample in Bika.
+
 ## 10. Hand over
 
 - Write on a label stuck on the PC: *eLIS gateway - do not switch off*, its IP address, and

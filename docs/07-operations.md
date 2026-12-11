@@ -54,7 +54,7 @@ Once a week, also pack the database (removes old versions, keeps it small):
 ```bash
 docker compose stop instance1 instance2 zeo
 cp data/filestorage/Data.fs data/filestorage/Data.fs.broken
-docker compose run --rm -T zeo bin/repozo -Rv -r /data/backups/filestorage -o /data/filestorage/Data.fs
+docker compose run --rm --no-deps --entrypoint bin/repozo zeo -Rv -r /data/backups/filestorage -o /data/filestorage/Data.fs
 rsync -a --delete data/backups/blobstorage/ data/blobstorage/
 rm -f data/filestorage/Data.fs.index
 docker compose up -d

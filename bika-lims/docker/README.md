@@ -46,9 +46,8 @@ fait dans le dépôt liberia.lis).
 
 ## Kubernetes
 
-`prod/Dockerfile` construit, à partir de la même image officielle, une image où les add-ons
-sont déjà installés (pas de buildout ni de GitHub au démarrage des pods) : voir
-`docs/08-kubernetes.md`.
+Le chart Helm `deploy/helm/elis-group` utilise la même image officielle et les mêmes add-ons
+(valeurs `image` et `addons`) : voir `docs/08-kubernetes.md`.
 
 ## Non inclus
 

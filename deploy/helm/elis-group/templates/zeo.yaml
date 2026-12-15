@@ -44,10 +44,18 @@ spec:
         - name: zeo
           image: {{ include "elis.image" . }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          args: ["zeo"]
-          env:
-            - name: ZEO_PACK_KEEP_OLD
-              value: {{ .Values.zeo.packKeepOld | quote }}
+          # Official entrypoint, then bin/zeo fg as senaite. The image's ZEO_PACK_KEEP_OLD edits
+          # parts/zeoserver, which bin/zeo does not read: set pack-keep-old in parts/zeo here.
+          args:
+            - bash
+            - -c
+            - |
+              {{- if not .Values.zeo.packKeepOld }}
+              conf=parts/zeo/etc/zeo.conf
+              grep -q pack-keep-old $conf || \
+                sed -i 's#^\(\s*path /data/filestorage/Data.fs\)$#\1\n  pack-keep-old false#' $conf
+              {{- end }}
+              exec gosu senaite bin/zeo fg
           ports:
             - name: zeo
               containerPort: 8080

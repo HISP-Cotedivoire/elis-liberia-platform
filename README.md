@@ -1,10 +1,13 @@
-# eLIS Liberia: Bika LIMS with instrument interfacing
+# eLIS Liberia platform: Bika LIMS with instrument interfacing
+
+Repository: <https://github.com/HISP-Cotedivoire/elis-liberia-platform>
 
 This repository holds everything needed to run the eLIS (electronic Laboratory
 Information System) for Liberian laboratories:
 
-- a **Bika LIMS server image** (Bika LIMS 4 "Ingwe", built on SENAITE 2.x) with the
-  instrument interpreters of the project, to run **online**, with one Bika site per laboratory;
+- the **Bika LIMS server** (official Bika LIMS 4 "Ingwe" image, built on SENAITE 2.x, plus
+  the project's add-on [liberia.lis](https://github.com/HISP-Cotedivoire/liberia.lis)), to
+  run **online** with Docker Compose or Kubernetes, with one Bika site per laboratory;
 - an **instrument gateway** to install on a PC **in each laboratory**: it receives results
   from the analyzers (ASTM or HL7) and sends them to the lab's Bika site over HTTPS;
 - the **documentation** for the team: installation, lab configuration, daily use and
@@ -44,8 +47,6 @@ following [docs/03-lab-setup.md](docs/03-lab-setup.md).
 
 ```
 bika-lims/docker/                 Bika LIMS server: official image + add-ons (docker-compose.yml)
-bika-lims/docker/prod/            production image for Kubernetes: official image + add-ons,
-                                  installed at build time
 middlewares/senaite-astm/         instrument gateway image (ASTM + HL7 servers)
 deploy/helm/elis-group/           Helm chart: one group of labs (ZEO, Bika pods, ingress, backups)
 docs/                             team documentation

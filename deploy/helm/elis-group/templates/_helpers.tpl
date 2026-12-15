@@ -19,6 +19,17 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{ .Values.image.repository }}:{{ .Values.image.tag }}
 {{- end -}}
 
+{{- /* ADDONS and SOURCES of the official image: the add-ons fetched by buildout */ -}}
+{{- define "elis.addons" -}}
+senaite.lis2a liberia.lis
+{{- end -}}
+
+{{- define "elis.sources" -}}
+{{- with .Values.addons -}}
+senaite.lis2a=git {{ .senaiteLis2a.repository }} rev={{ .senaiteLis2a.rev }},liberia.lis=git {{ .liberiaLis.repository }} rev={{ .liberiaLis.rev }}
+{{- end -}}
+{{- end -}}
+
 {{- define "elis.zeoAddress" -}}
 {{ include "elis.fullname" . }}-zeo:8080
 {{- end -}}

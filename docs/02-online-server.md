@@ -54,12 +54,11 @@ Log out and back in, then check: `docker run --rm hello-world`.
 
 ## 3. Get the code
 
-The repository is private: ask the team lead to add your GitHub account, or create a
-read-only *deploy key* for the server.
+The repository is public (no secret in it: passwords live only in the server's `.env`):
 
 ```bash
 sudo mkdir -p /opt/elis && sudo chown $USER /opt/elis
-git clone git@github.com:spbogui/elis-liberia.git /opt/elis
+git clone https://github.com/HISP-Cotedivoire/elis-liberia-platform.git /opt/elis
 cd /opt/elis/bika-lims/docker
 ```
 

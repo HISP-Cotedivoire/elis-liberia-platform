@@ -50,11 +50,11 @@ Disable sleep: *Settings > Power > Automatic suspend: Off*.
 
 ## 3. Get the gateway files
 
-**With good internet** (the repository is private: use the team's deploy key or account):
+**With good internet** (public repository, no account needed):
 
 ```bash
 sudo mkdir -p /opt/elis && sudo chown $USER /opt/elis
-git clone git@github.com:spbogui/elis-liberia.git /opt/elis
+git clone https://github.com/HISP-Cotedivoire/elis-liberia-platform.git /opt/elis
 cd /opt/elis/middlewares/senaite-astm
 ```
 

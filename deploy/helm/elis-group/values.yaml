@@ -1,22 +1,33 @@
 # One release of this chart = one group of 10 to 15 laboratories (e.g. one region).
 # Each lab is a Bika site in the group's database: https://<host>/<site-id>
 
+# The official Bika LIMS image, never modified. The project's code comes as add-ons
+# (addons below), installed by each Bika pod at startup, like in docker-compose.yml.
 image:
-  repository: registry.example.org/elis/bikalims-liberia   # built from bika-lims/docker/prod/Dockerfile
-  tag: "4.2.1-prod"                                        # always a fixed version
+  repository: bikalims/bikalims
+  tag: "v4.2.1"                   # always a fixed version
   pullPolicy: IfNotPresent
 imagePullSecrets: []
+
+# Add-ons installed by the Bika pods at startup (ADDONS + SOURCES of the official image).
+# The pods need access to github.com and pypi.org when they start.
+addons:
+  liberiaLis:
+    repository: https://github.com/HISP-Cotedivoire/liberia.lis.git
+    rev: v2.2.0                   # a tag of liberia.lis; change it to update the add-on
+  senaiteLis2a:
+    repository: https://github.com/senaite/senaite.lis2a.git
+    rev: 45b08eb383999be71c7042362e65ee0fd6ae57e0   # the commit liberia.lis is tested with
 
 # Existing Secret (create it before installing, see docs/08-kubernetes.md) with key:
 #   admin-password   Zope admin password, used only when the database is new
 existingSecret: elis-group-secrets
 
-# uid/gid of the "senaite" user in the image
+# The official image starts as root: its entrypoint fixes the owner of /data, runs buildout,
+# then starts Zope or ZEO as the "senaite" user (uid 500) with gosu. So the pods cannot use
+# runAsNonRoot; the processes that serve requests still run as senaite.
 podSecurityContext:
-  runAsUser: 500
-  runAsGroup: 500
   fsGroup: 500
-  runAsNonRoot: true
 
 zeo:
   storage:
@@ -34,10 +45,9 @@ zeo:
 #  api : the instrument gateways' pushes (and anything routed in ingress.apiPaths)
 instances:
   common:
-    zodbCacheSize: 50000          # objects in memory per pod
     zeoClientCacheSize: 1GB       # ZEO client cache on local disk (emptyDir)
-    threads: 2
     dataSizeLimit: 5Gi            # emptyDir for blob cache, templates cache, ZEO cache
+    startupMinutes: 30            # buildout + Zope start: usually 5 to 10 minutes
   ui:
     replicas: 3
     resources:

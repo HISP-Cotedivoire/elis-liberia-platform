@@ -39,13 +39,17 @@ spec:
           {{- end }}
             - name: repozo
               image: {{ include "elis.image" . }}
-              args: ["backup"]
+              # official entrypoint, then the chart's script as the senaite user
+              args: ["gosu", "senaite", "python", "/scripts/backup.py"]
               env:
                 - name: BACKUP_KEEP_FULL
                   value: {{ .Values.backup.keepFullBackups | quote }}
               volumeMounts:
                 - name: data
                   mountPath: /data
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
           {{- if .Values.backup.offsite.enabled }}
           containers:
             - name: offsite
@@ -63,6 +67,9 @@ spec:
             - name: data
               persistentVolumeClaim:
                 claimName: data-{{ include "elis.fullname" . }}-zeo-0
+            - name: scripts
+              configMap:
+                name: {{ include "elis.fullname" . }}-scripts
 {{- end }}
 {{- if .Values.pack.enabled }}
 ---
@@ -93,10 +100,9 @@ spec:
           containers:
             - name: pack
               image: {{ include "elis.image" . }}
-              args: ["pack"]
+              # official entrypoint: it points bin/zeopack at ZEO_ADDRESS, then runs it
+              args: ["bin/zeopack", "-D", {{ .Values.pack.days | quote }}]
               env:
                 - name: ZEO_ADDRESS
                   value: {{ include "elis.zeoAddress" . | quote }}
-                - name: PACK_DAYS
-                  value: {{ .Values.pack.days | quote }}
 {{- end }}

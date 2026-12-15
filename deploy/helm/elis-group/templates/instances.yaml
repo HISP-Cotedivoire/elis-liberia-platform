@@ -63,17 +63,18 @@ spec:
         - name: bika
           image: {{ include "elis.image" $root }}
           imagePullPolicy: {{ $root.Values.image.pullPolicy }}
-          args: ["instance"]
+          # official entrypoint: buildout (installs ADDONS from SOURCES), then Zope as senaite
+          args: ["console"]
           env:
             - name: ZEO_ADDRESS
               value: {{ include "elis.zeoAddress" $root | quote }}
-            - name: ZODB_CACHE_SIZE
-              value: {{ $common.zodbCacheSize | quote }}
             - name: ZEO_CLIENT_CACHE_SIZE
               value: {{ $common.zeoClientCacheSize | quote }}
-            - name: WSGI_THREADS
-              value: {{ $common.threads | quote }}
-            - name: BIKA_ADMIN_PASSWORD
+            - name: ADDONS
+              value: {{ include "elis.addons" $root | quote }}
+            - name: SOURCES
+              value: {{ include "elis.sources" $root | quote }}
+            - name: PASSWORD        # Zope admin, used only when the database has no user yet
               valueFrom:
                 secretKeyRef:
                   name: {{ $root.Values.existingSecret }}
@@ -81,10 +82,10 @@ spec:
           ports:
             - name: http
               containerPort: 8080
-          startupProbe:          # Zope loads every add-on: allow 5 minutes
+          startupProbe:          # buildout fetches the add-ons, then Zope loads them
             httpGet: {path: /, port: http}
             periodSeconds: 10
-            failureThreshold: 30
+            failureThreshold: {{ mul $common.startupMinutes 6 }}
           readinessProbe:
             httpGet: {path: /, port: http}
             periodSeconds: 10

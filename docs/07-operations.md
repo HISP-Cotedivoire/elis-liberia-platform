@@ -81,7 +81,7 @@ container is created. If `CHANGES.md` mentions an upgrade step: Site Setup > Add
 *Upgrade* in each site.
 
 To update Bika itself, change the `bikalims/bikalims:v4.2.1` tag in `docker-compose.yml`
-(and in `prod/Dockerfile`), after testing it on a separate machine.
+(and `image.tag` of the Kubernetes groups), after testing it on a separate machine.
 
 The instances take up to 10 minutes to answer again after a restart: do it outside working
 hours and warn the labs. Messages that analyzers send during that time are kept by the

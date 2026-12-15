@@ -72,9 +72,9 @@ Still to do:
 
 **Done (15 December 2026):** the project image is gone from this repository
 (`bika-lims/docker/Dockerfile`, `buildout-lis.cfg`, `addons/liberia.lis`): liberia.lis
-exists only in its own repository. The Kubernetes image (`prod/Dockerfile`, doc 08) is now
-built FROM the official image and installs the add-ons from GitHub at build time
-(`--build-arg LIBERIA_LIS_REV=v2.2.0`): pods start in minutes and never depend on GitHub.
+exists only in its own repository. The Kubernetes production image (`prod/`) is gone too:
+the Helm chart runs the official image and installs the add-ons at pod start, like
+docker-compose (values `image` and `addons`, doc 08). There is no project image any more.
 
 ## Known limit
 

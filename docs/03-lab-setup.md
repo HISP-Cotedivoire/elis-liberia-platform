@@ -41,6 +41,9 @@ Only the system administrator can do this (Zope `admin` account).
      `bika.reports`, `senaite.crms`, `senaite.storage`, `senaite.receivedemail`,
      `senaite.lis2a`.
      `senaite.lis2a` is mandatory: without it the site cannot receive instrument results.
+   - Then, once the site exists: Site Setup > Add-ons > **eLIS Liberia analyzers** > Install
+     (the liberia.lis add-on: interpreters and import log), and in Site Setup >
+     **eLIS analyzers**, set the lab code and untick the analyzers the lab does not have.
 4. Click **Create SENAITE Site** and wait (5 to 10 minutes, do not reload the page).
 5. Check `https://elis.health.gov.lr/jfk` opens the Bika login page.
 
@@ -75,7 +78,7 @@ analyzers read this ID from the barcode.
 
 ### 4a. Import the standard set (recommended)
 
-The file [`reference/elis-setup-data.xlsx`](../bika-lims/docker/addons/liberia.lis/reference/elis-setup-data.xlsx)
+The file [`reference/elis-setup-data.xlsx`](https://github.com/HISP-Cotedivoire/liberia.lis/raw/main/reference/elis-setup-data.xlsx)
 already contains, with the **standard keywords**:
 
 - 3 departments (Chemistry, Hematology, Microbiology) and 3 analysis categories;

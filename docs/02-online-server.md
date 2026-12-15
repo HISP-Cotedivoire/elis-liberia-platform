@@ -89,16 +89,22 @@ server itself (the reverse proxy will be the only way in):
       - "127.0.0.1:8082:8080"
 ```
 
-## 6. Build and start
+## 6. Start
 
-The first build takes about 30 minutes; the first start creates a default site called
-`bikalims` (about 6 minutes). Keep this site as the **training site**.
+Nothing to build: the server runs the official `bikalims/bikalims` image. At each start the
+instances fetch the add-ons from GitHub (`senaite.lis2a`, and `liberia.lis` at the tag
+`LIBERIA_LIS_REV` of `.env`, `v2.2.0` by default), so the server needs access to
+`github.com`. Count about 10 minutes; the first start also creates a default site called
+`bikalims`. Keep this site as the **training site**.
 
 ```bash
-docker compose build
+set -a; . ./.env; set +a
 docker compose up -d
 docker compose ps          # wait until instance1 shows "healthy"
 ```
+
+Then install the project add-on in the training site: Site Setup > Add-ons >
+**eLIS Liberia analyzers** > Install.
 
 Check from the server:
 
@@ -172,4 +178,4 @@ any real data is entered.
 
 ## Updating the server later
 
-See [07-operations.md](07-operations.md#update-the-bika-image) (new interpreters, fixes).
+See [07-operations.md](07-operations.md#update-the-liberialis-add-on) (new interpreters, fixes).

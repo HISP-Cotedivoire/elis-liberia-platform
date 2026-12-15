@@ -1,14 +1,14 @@
 # 05 - Add or update an instrument interpreter
 
 For: eLIS administrator or developer. Result: a new analyzer model sends its results into
-Bika, in **every** lab, after one image update.
+Bika, in **every** lab, after one new version of the liberia.lis add-on.
 
 An **interpreter** is a JSON file that tells Bika how to read one analyzer family's
 messages: how to recognise the model, where the sample ID is, where the test code and the
 result are, and which standard keyword each test code becomes. Interpreters are per
 **model**, never per lab: do not put a lab name or a serial number in them.
 
-| Protocol | Folder (in `bika-lims/docker/addons/liberia.lis/`) | Read by |
+| Protocol | Folder (in the [liberia.lis](https://github.com/HISP-Cotedivoire/liberia.lis) repository) | Read by |
 | --- | --- | --- |
 | ASTM (LIS2-A2) | `src/liberia_lis/interpreters/` | senaite.lis2a |
 | HL7 v2 | `src/liberia_lis/hl7_interpreters/` | the project's HL7 import |
@@ -21,8 +21,8 @@ Existing interpreters: [instruments.md](instruments.md).
   known family (e.g. Sysmex XN-450) often only needs its name added to `selection_criteria`.
 - Get the analyzer's **LIS / host interface manual** from the vendor. It lists the test
   codes and the message layout.
-- You need, on your own computer: `git`, `python3` (no other package), and Docker to build
-  the image.
+- You need, on your own computer: `git`, `python3` (no other package), and a clone of
+  the add-on: `git clone https://github.com/HISP-Cotedivoire/liberia.lis.git`.
 
 ## Step 1. Capture real messages
 
@@ -48,7 +48,7 @@ patient name and ID with fake values before adding them to the repository (step 
 
 ## Step 2. Inspect
 
-From `bika-lims/docker/addons/liberia.lis/`:
+From your clone of `liberia.lis`:
 
 ```bash
 python3 outils/interpreteur.py inspecter capture-xyz.txt
@@ -158,13 +158,18 @@ If the analyzer measures something that has no standard keyword yet:
    git add -A && git commit -m "Interpreter: Maker Model"
    git push -u origin interpreter-maker-model
    ```
+   (in the liberia.lis repository)
    Another team member reviews it (keyword mapping especially) before merging.
 
 ## Step 7. Deploy
 
-Interpreters are inside the Bika image: deploying means rebuilding it on the server and
-restarting. Follow [07-operations.md](07-operations.md#update-the-bika-image).
-The gateways do **not** change.
+Interpreters are in the liberia.lis add-on: after the merge, the lead developer tags a new
+version (README of liberia.lis, *New version*), then the server is pointed at that tag:
+[07-operations.md](07-operations.md#update-the-liberialis-add-on). The gateways do **not**
+change.
+
+A new interpreter is **not** ticked automatically in the sites: in each lab that has the
+analyzer, tick it in Site Setup > **eLIS analyzers**.
 
 Then, in the lab: resend the messages captured in step 1 (they were refused before)
 once the matching samples exist and are received:

@@ -62,18 +62,26 @@ docker compose up -d
 
 Test it on a separate machine, never on the production server.
 
-## Update the Bika image
+## Update the liberia.lis add-on
 
-For new interpreters ([05-interpreters.md](05-interpreters.md)) or fixes:
+For new interpreters ([05-interpreters.md](05-interpreters.md)) or fixes: a new tag of
+liberia.lis (e.g. `v2.3.0`), listed in its `CHANGES.md`.
 
 ```bash
-cd /opt/elis
-git pull
-cd bika-lims/docker
+cd /opt/elis/bika-lims/docker
 /usr/local/bin/elis-backup              # always back up first
-docker compose build                    # ~30 min; Bika keeps running meanwhile
-docker compose up -d                    # restarts the instances
+nano .env                               # LIBERIA_LIS_REV=v2.3.0
+set -a; . ./.env; set +a
+docker compose up -d --force-recreate instance1 instance2
+docker compose exec instance1 grep -m1 '^version' /home/senaite/senaitelims/src/liberia.lis/setup.py
 ```
+
+`--force-recreate` is needed: the instances write their configuration only when the
+container is created. If `CHANGES.md` mentions an upgrade step: Site Setup > Add-ons >
+*Upgrade* in each site.
+
+To update Bika itself, change the `bikalims/bikalims:v4.2.1` tag in `docker-compose.yml`
+(and in `prod/Dockerfile`), after testing it on a separate machine.
 
 The instances take up to 10 minutes to answer again after a restart: do it outside working
 hours and warn the labs. Messages that analyzers send during that time are kept by the

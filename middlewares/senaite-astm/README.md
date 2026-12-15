@@ -68,6 +68,6 @@ docker compose exec passerelle senaite-hl7-simulator -p 2575 \
   l'import dans Bika réussisse ou non : l'archive sert au rejeu.
 - Au démarrage, chaque serveur vérifie la connexion à Bika et s'arrête s'il ne la
   trouve pas ; Docker relance alors le conteneur.
-- Les interprètes des automates sont dans l'image Bika :
-  `bika-lims/docker/addons/liberia.lis/src/liberia_lis/interpreters/` (ASTM) et
-  `.../hl7_interpreters/` (HL7).
+- Les interprètes des automates sont dans l'add-on Bika liberia.lis
+  (https://github.com/HISP-Cotedivoire/liberia.lis) : `src/liberia_lis/interpreters/` (ASTM) et
+  `src/liberia_lis/hl7_interpreters/` (HL7).

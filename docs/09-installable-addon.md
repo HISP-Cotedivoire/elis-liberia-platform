@@ -69,14 +69,12 @@ Still to do:
 1. On the servers: access to `github.com` at startup (the repository is public, no token).
 2. In each lab site: untick, in Site Setup > *eLIS analyzers*, the analyzers that lab does
    not have; new sites: Site Setup > Add-ons > *eLIS Liberia analyzers* > Install.
-3. Kubernetes (doc 08): two options.
-   - Keep the production image of `prod/`, built FROM the official image, with the add-on
-     installed by buildout at build time. This is recommended: pods start in minutes and
-     never depend on GitHub at startup.
-   - Use the official image + `ADDONS` in the chart. This is simpler, but every pod runs
-     buildout and clones from GitHub at each start.
-4. Once all sites are switched: remove `bika-lims/docker/Dockerfile`, `buildout-lis.cfg`
-   and `addons/liberia.lis` from this repository, and update the paths in docs 01, 03 and 05.
+
+**Done (15 December 2026):** the project image is gone from this repository
+(`bika-lims/docker/Dockerfile`, `buildout-lis.cfg`, `addons/liberia.lis`): liberia.lis
+exists only in its own repository. The Kubernetes image (`prod/Dockerfile`, doc 08) is now
+built FROM the official image and installs the add-ons from GitHub at build time
+(`--build-arg LIBERIA_LIS_REV=v2.2.0`): pods start in minutes and never depend on GitHub.
 
 ## Known limit
 

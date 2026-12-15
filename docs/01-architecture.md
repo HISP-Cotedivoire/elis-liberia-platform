@@ -11,7 +11,7 @@ Read this page before any other: the rest of the documentation assumes these wor
 | **ZEO** | online server | the database shared by all sites (`bika-lims/docker/data/`). |
 | **Instances** | online server | the Bika web processes (`instance1`, `instance2`); both serve all sites. |
 | **Gateway** (`passerelle-automates`) | one PC in each laboratory | listens for the analyzers, keeps a copy of every message, and pushes results to the lab's Bika site. |
-| **Interpreter** | inside the Bika image | a JSON file that tells Bika how to read the messages of one instrument family (where the sample ID, the test code and the result are). |
+| **Interpreter** | in the liberia.lis add-on | a JSON file that tells Bika how to read the messages of one instrument family (where the sample ID, the test code and the result are). |
 
 ## How a result travels
 
@@ -46,7 +46,7 @@ later). Quality control runs are ignored on purpose.
 ## Standard keywords
 
 All laboratories use the same analysis keywords, listed in
-[`reference/analyses.json`](../bika-lims/docker/addons/liberia.lis/reference/analyses.json).
+[`reference/analyses.json`](https://github.com/HISP-Cotedivoire/liberia.lis/blob/main/reference/analyses.json).
 The interpreters translate each instrument's codes into these keywords, so one interpreter
 works in every lab. A lab may change the **title**, unit, price or category of an analysis,
 but **never its keyword**.
@@ -54,10 +54,14 @@ but **never its keyword**.
 Examples: `WBC`, `HGB`, `PLT`, `NEUT_PCT` (neutrophils %), `NEUT_ABS` (neutrophils #),
 `NA`, `K`, `CL`, `HBA1C`, `MTB`, `RIF`.
 
-## One image for all sites
+## One add-on for all sites
 
-- The **Bika image** (`bikalims-liberia`) contains all interpreters. Adding an instrument
-  means: add a JSON file, rebuild the image, restart the server. All labs get it at once.
+- Bika runs from the **official image** (`bikalims/bikalims`), never modified. The project's
+  code is the **liberia.lis add-on** (https://github.com/HISP-Cotedivoire/liberia.lis): all interpreters, the HL7
+  import and the fixes. It is installed in each lab site (Site Setup > Add-ons), and each
+  site ticks the analyzers it has ([09-installable-addon.md](09-installable-addon.md)).
+- Adding an instrument means: add a JSON file to liberia.lis, tag a new version, point the
+  server at that tag and restart. All labs get it at once.
 - The **gateway image** (`senaite-astm-passerelle`) is identical in every lab. What differs
   is its `.env` file: the address of the lab's Bika site and the lab's gateway account.
 

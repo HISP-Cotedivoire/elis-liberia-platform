@@ -16,9 +16,10 @@ gateways, interpreters, daily use) is unchanged.
   - **ui**: the web interface (3 to 8 pods, autoscaled on CPU);
   - **api**: the pushes of the instrument gateways (2 pods), so that imports never slow down
     the screens.
-- The image is the **production image** (`bika-lims/docker/prod/Dockerfile`): Bika's
-  configuration (buildout) is done when the image is built, so a pod starts in a few minutes
-  instead of 10 to 60.
+- The image is the **production image** (`bika-lims/docker/prod/Dockerfile`): the official
+  Bika image with the add-ons (`senaite.lis2a`, `liberia.lis` from GitHub) installed when the
+  image is built, so a pod starts in a few minutes instead of 10 to 60, and never needs
+  GitHub.
 
 ```
                  ingress-nginx (HTTPS, cert-manager)
@@ -58,8 +59,7 @@ On a build machine with Docker (from the repository root):
 
 ```bash
 cd bika-lims/docker
-docker compose build                                   # base image bikalims-liberia:4.2.1
-docker build -f prod/Dockerfile --build-arg BASE=bikalims-liberia:4.2.1 \
+docker build -f prod/Dockerfile --build-arg LIBERIA_LIS_REV=v2.2.0 \
   -t registry.example.org/elis/bikalims-liberia:4.2.1-prod.1 .
 docker push registry.example.org/elis/bikalims-liberia:4.2.1-prod.1
 ```

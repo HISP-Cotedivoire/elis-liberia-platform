@@ -43,21 +43,19 @@ following [docs/03-lab-setup.md](docs/03-lab-setup.md).
 ## Repository layout
 
 ```
-bika-lims/docker/                 Bika LIMS server image (Dockerfile, docker-compose.yml)
-  addons/liberia.lis/             project add-on loaded into Bika
-    src/liberia_lis/interpreters/       ASTM interpreters (one JSON file per instrument family)
-    src/liberia_lis/hl7_interpreters/   HL7 interpreters
-    src/liberia_lis/patches*.py         fixes applied to senaite.lis2a and bika.coa
-    reference/analyses.json             standard analysis keywords shared by all labs
-    reference/instrument_codes.json     usual instrument codes -> standard keywords
-    reference/elis-setup-data.xlsx      Bika import file pre-filled with the standard analyses
-    outils/interpreteur.py              offline tool to write and test interpreters
-    tests/                              automated tests and real instrument messages
-bika-lims/docker/prod/            production image (configured at build time) for Kubernetes
+bika-lims/docker/                 Bika LIMS server: official image + add-ons (docker-compose.yml)
+bika-lims/docker/prod/            production image for Kubernetes: official image + add-ons,
+                                  installed at build time
 middlewares/senaite-astm/         instrument gateway image (ASTM + HL7 servers)
 deploy/helm/elis-group/           Helm chart: one group of labs (ZEO, Bika pods, ingress, backups)
 docs/                             team documentation
 ```
+
+The Bika add-on of the project, **liberia.lis** (interpreters, HL7 import, fixes, settings
+panel, import log, standard analyses in `reference/`, interpreter tool in `outils/`), has its
+own repository: <https://github.com/HISP-Cotedivoire/liberia.lis>. Bika itself is never modified: the
+servers run the official `bikalims/bikalims` image and install the add-on
+([09-installable-addon.md](docs/09-installable-addon.md)).
 
 ## Secrets
 

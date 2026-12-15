@@ -1,6 +1,6 @@
 # Supported instruments
 
-All interpreters are in the Bika image, so every lab can use every analyzer below. Status:
+All interpreters are in the [liberia.lis](https://github.com/HISP-Cotedivoire/liberia.lis) add-on, so every lab can use every analyzer below (once ticked in Site Setup > *eLIS analyzers*). Status:
 
 - **tested**: checked with real messages from that model, end to end into Bika;
 - **from manual**: written from the vendor's interface manual, to confirm with the first

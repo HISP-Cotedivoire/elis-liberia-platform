@@ -6,6 +6,7 @@
 
 # Bika database and backups
 bika-lims/docker/data/
+/backups/
 
 # Office files at the root (survey answers, setup sheets with passwords, internal notes)
 /*.xlsx
@@ -20,3 +21,9 @@ captures/
 __pycache__/
 *.pyc
 *.egg-info/
+
+# Local demo kit (site set-up script, demo accounts)
+/demo/
+
+# Add-on, its own repository (liberia.lis)
+/liberia.lis/

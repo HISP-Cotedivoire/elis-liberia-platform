@@ -36,6 +36,7 @@ following [docs/03-lab-setup.md](docs/03-lab-setup.md).
 | [06 - Daily use of Bika](docs/06-daily-use.md) | lab staff, trainers |
 | [07 - Operations: backups, updates, troubleshooting](docs/07-operations.md) | system administrator |
 | [08 - Production on Kubernetes (30+ labs)](docs/08-kubernetes.md) | system administrator |
+| [09 - liberia.lis as an installable add-on](docs/09-installable-addon.md) | developer, system administrator |
 | [Supported instruments](docs/instruments.md) | everyone |
 | [Deployment checklist for a new laboratory](docs/checklist-new-lab.md) | team lead |
 

@@ -1,15 +1,31 @@
-# Bika LIMS (Ingwe 4.2.1) + senaite.lis2a : un serveur ZEO et deux instances.
-# Adapté du docker-compose.yml officiel d'Ingwe (dossier 4.2.1).
+# Bika LIMS 4.2.1 (official bikalims/bikalims image) + the liberia.lis add-on:
+# one ZEO server and two Zope instances. No project image.
+#
+# At each start the instances run buildout, which clones senaite.lis2a and liberia.lis
+# (ADDONS + SOURCES): count about 10 minutes before they answer.
+# Then, in each site: Site Setup > Add-ons > "eLIS Liberia analyzers" > Install.
+#
+# liberia.lis is cloned from GitHub (public repository HISP-Cotedivoire/liberia.lis) at
+# the tag LIBERIA_LIS_REV (.env), v2.2.0 by default. After changing it:
+# docker compose up -d --force-recreate instance1 instance2.
+#
+#   set -a; . ./.env; set +a; docker compose up -d
 x-instance: &instance
-  build:
-    context: .
-    args:
-      INGWE_VERSION: v4.2.1
-      SENAITE_LIS2A_REV: 45b08eb383999be71c7042362e65ee0fd6ae57e0
-  image: bikalims-liberia:4.2.1
+  image: bikalims/bikalims:v4.2.1
   restart: unless-stopped
   depends_on:
     - zeo
+  environment: &instance-env
+    ZEO_ADDRESS: "zeo:8080"
+    PASSWORD: "${BIKA_ADMIN_PASSWORD}"
+    ADDONS: "senaite.lis2a liberia.lis"
+    SOURCES: "senaite.lis2a=git https://github.com/senaite/senaite.lis2a.git rev=45b08eb383999be71c7042362e65ee0fd6ae57e0,liberia.lis=git https://github.com/HISP-Cotedivoire/liberia.lis.git rev=${LIBERIA_LIS_REV:-v2.2.0}"
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib2; urllib2.urlopen('http://localhost:8080/')"]
+    start_period: 1500s  # buildout at startup
+    interval: 15s
+    timeout: 10s
+    retries: 5
   deploy:
     resources:
       limits:
@@ -18,7 +34,7 @@ x-instance: &instance
 
 services:
   zeo:
-    image: bikalims-liberia:4.2.1
+    image: bikalims/bikalims:v4.2.1
     command: zeo
     restart: unless-stopped
     volumes:
@@ -28,35 +44,8 @@ services:
     <<: *instance
     ports:
       - "8081:8080"
-    environment:
-      ZEO_ADDRESS: "zeo:8080"
-      PLONE_SITE: "bikalims"
-      PLONE_TITLE: "BikaLims"
-      PASSWORD: "${BIKA_ADMIN_PASSWORD:?Definir BIKA_ADMIN_PASSWORD dans .env}"
-      PLONE_PROFILES: >-
-          senaite.lims:default
-          senaite.instruments:default
-          bika.ui:default
-          bika.coa:default
-          bika.extras:default
-          bika.reports:default
-          senaite.crms:default
-          senaite.storage:default
-          senaite.receivedemail:default
-          senaite.lis2a:default
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib2; urllib2.urlopen('http://localhost:8080/bikalims/@@API/senaite/v1/version')"]
-      start_period: 600s  # la création du site au premier démarrage prend ~6 min
-      interval: 15s
-      timeout: 5s
-      retries: 5
 
   instance2:
     <<: *instance
     ports:
       - "8082:8080"
-    environment:
-      ZEO_ADDRESS: "zeo:8080"
-    depends_on:
-      instance1:
-        condition: service_healthy
